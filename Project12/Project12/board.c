@@ -4,8 +4,6 @@
 
 #include "board.h"
 
-int board_getSharkPosition(void); /*상어의 위치 출력*/
-int board_stepShark(void); /*상어 전진 명령*/
 
 #define N_BOARD				20
 #define BOARD_STATUS_OK		1/*파손되지 않음*/
@@ -14,10 +12,29 @@ static int board_status[N_BOARD];
 static int board_coin[N_BOARD];
 static int shark_position;
 
+#define MAX_SHARKSTEP	6
+#define SHARK_INITPOS	-4
+
+/*상어 전진 명령*/
+int board_stepShark(void) {
+	int step = rand() % MAX_SHARKSTEP + 1;
+	int i;
+	for (i = 0; i < step; i++) {
+		int pos_idx = shark_position + i + 1;
+		if (pos_idx >= 0) {
+			board_status[pos_idx] = BOARD_STATUS_NOK; /*파손한다*/
+		}
+	}
+	shark_position += step;
+}
+
+int board_getSharkPosition(void) { /*상어의 위치 출력*/
+
+}
+
 int board_printBoardStatus(void) {
 	int i;
-
-	printf("---------------BOARD STATUS---------------\n");
+	printf("---------------BOARD STATUS----------------\n");
 	for (i = 0; i < N_BOARD; i++) {
 		printf("|");
 		if (board_status[i] == BOARD_STATUS_NOK) printf("X");
@@ -48,6 +65,7 @@ int board_getBoardCoin(int pos) {
 #define MAX_COIN		4 /*한 칸에 coin 최대 몇 개 넣을지*/
 void board_initBoard(void) {
 	int i;
+	shark_position = SHARK_INITPOS;
 	/*배열 초기화*/
 	for (i = 0; i < N_BOARD; i++) {
 		board_status[i] = BOARD_STATUS_OK;
@@ -66,3 +84,4 @@ void board_initBoard(void) {
 		} while (flag_allocated == 0); /*동전 할당할 때까지 반복 (할당하지 않은 칸 찾기)*/
 	}
 }
+
